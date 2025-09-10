@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profile Music Mock</title>
+<style>
+  :root{
+    --bg:#0f0f10;
+    --glass: rgba(255,255,255,0.06);
+    --glass-2: rgba(255,255,255,0.08);
+    --accent: linear-gradient(90deg,#ff6ec7,#7a4dff);
+    --white-blur: rgba(255,255,255,0.85);
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background: url('phung.jpg') center/cover no-repeat fixed;
+    background-color: #111;
+    color: white;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow:hidden;
+  }
+
+  /* dark blur overlay to simulate blurred background like app */
+  .bg-blur{
+    position:fixed; inset:0;
+    backdrop-filter: blur(8px) saturate(120%);
+    background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .container{
+    width: 420px; max-width:94vw;
+    position:relative;
+    z-index:2;
+    margin-top:22px;
+  }
+
+  /* floating particles canvas */
+  #particles { position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+  .header {
+    text-align:center;
+    padding: 28px 16px 8px;
+  }
+
+  /* avatar with glow ring */
+  .avatar-wrap{
+    width:118px;height:118px;margin:0 auto;
+    position:relative;
+  }
+  .avatar{
+    width:100%;height:100%;border-radius:50%;
+    overflow:hidden;border:6px solid rgba(255,255,255,0.06);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+    position:relative;
+    background:#222;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .avatar-ring{
+    position:absolute; inset:-8px; border-radius:50%;
+    background: conic-gradient(from 120deg, rgba(191,63,255,0.95), rgba(255,108,199,0.95));
+    filter: blur(8px);
+    opacity:0.95;
+    animation: spin 10s linear infinite;
+    mix-blend-mode:screen;
+    pointer-events:none;
+  }
+  .avatar-badge{
+    position:absolute; right:-6px; top:8px;
+    background:var(--white-blur);
+    color:#111; font-weight:700; width:28px;height:28px;
+    display:flex;align-items:center;justify-content:center;border-radius:50%;
+    box-shadow:0 4px 10px rgba(0,0,0,0.4);
+    transform:translate(0,0);
+  }
+
+  @keyframes spin{
+    from{transform:rotate(0deg)}
+    to{transform:rotate(360deg)}
+  }
+
+  h1{
+    margin: 14px 0 6px; font-size:34px; letter-spacing:0.6px; font-weight:700;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  }
+  p.sub{
+    margin:0;font-size:16px;color:rgba(255,255,255,0.9);
+  }
+
+  /* glass boxes */
+  .glass{
+    margin:20px 8px; background:var(--glass); border-radius:18px;
+    padding:14px; backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  }
+
+  /* small profile row inside glass */
+  .mini-row{ display:flex; gap:12px; align-items:center; }
+  .mini-row .mini-avatar{ width:56px;height:56px;border-radius:12px; overflow:hidden; flex-shrink:0;}
+  .mini-row .mini-avatar img{ width:100%;height:100%;object-fit:cover; display:block;}
+  .mini-row .mini-text{ flex:1; color:rgba(255,255,255,0.9); }
+  .mini-text .name{ font-weight:700; margin-bottom:6px; }
+  .mini-text .status{ font-size:13px; color:rgba(255,255,255,0.6); }
+
+  /* central big icon row (tiktok + square) */
+  .center-row{
+    display:flex; align-items:center; justify-content:center; gap:18px; padding:18px 0;
+  }
+  .center-row .logo{ width:72px;height:72px; display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,0.03);}
+  .center-row img{ width:48px;height:48px; object-fit:contain; opacity:0.95; }
+
+  /* music bar */
+  .music{
+    display:flex; align-items:center; gap:12px;
+    padding:14px; border-radius:14px; background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(255,255,255,0.02));
+  }
+  .music-art{ width:72px;height:72px;border-radius:10px; overflow:hidden; flex-shrink:0; box-shadow:0 10px 30px rgba(0,0,0,0.6);}
+  .music-art img{ width:100%;height:100%; object-fit:cover; display:block;}
+  .music-info{ flex:1; }
+  .music-title{ font-weight:700; margin-bottom:6px; }
+  .progress{
+    height:6px; background:rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; margin:8px 0;
+  }
+  .progress > i{ display:block; height:100%; width:30%; background:linear-gradient(90deg,#ff6ec7,#7a4dff);}
+
+  .controls{ display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.95); }
+
+  /* bottom rounded bar to simulate iOS home area spacing */
+  .bottom-space{ height:34px; }
+
+  /* small responsive tweaks */
+  @media (max-width:420px){
+    h1{ font-size:28px; }
+    .avatar-wrap{ width:96px;height:96px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-blur"></div>
+  <canvas id="particles"></canvas>
+
+  <div class="container">
+
+    <div class="header">
+      <!-- HTML -->
+<div class="avatar-wrap">
+  <div class="avatar">
+    <img src="avt.jpg" alt="avatar">
+    <div class="avatar-badge">!</div>
+  </div>
+</div>
+
+      <h1>Phung Pham</h1>
+      <p class="sub">𝙋𝙝𝙪𝙣𝙜 𝙋𝙝𝙖𝙢  𝙙𝙖𝙣𝙜 𝙧𝙖𝙩 𝙣𝙝𝙤 𝙚𝙢💕</p>
+    </div>
+
+    <!-- glass: small profile -->
+    <div class="glass">
+      <div class="mini-row">
+        <div class="mini-avatar"><img src="yeu.jpg" alt="mini"></div>
+        <div class="mini-text">
+          <div class="name">spotify.17</div>
+          <div class="status">last seen 40 minutes ago</div>
+        </div>
+        <!-- small status dot -->
+        <div style="width:30px;text-align:center;"><div style="width:10px;height:10px;background:linear-gradient(90deg,#6ce6ff,#7a4dff);border-radius:50%;margin:0 auto;"></div></div>
+      </div>
+    </div>
+
+    <!-- glass: center icons -->
+    <div class="glass" style="text-align:center;">
+      <div class="center-row">
+        <!-- tiktok icon (replace png with your svg/png) -->
+        <div class="logo" title="TikTok"><img src="210.jpg" alt="tiktok"></div>
+   </prin>💕𝙖𝙣𝙝 𝙡𝙖 𝙋𝙝𝙪𝙣𝙜 𝙋𝙝𝙖𝙢💕
+        <!-- small square image next to it -->
+        <div style="width:66px;height:66px;border-radius:8px;overflow:hidden;background:rgba(255,255,155,0.02);display:flex;align-items:center;justify-content:center;">
+          <img src="210.jpg" alt="icon" >
+        </div>
+      </div>
+    </div>
+
+    <!-- music player -->
+    <div class="glass" style="margin-top:12px;">
+      <div class="music">
+        <div class="music-art"><img src="phung.jpg" alt="album"></div>
+        <div class="music-info">
+          <div class="music-title">Phung Pham Dz</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="timeCurrent" style="font-size:13px;color:rgba(255,255,255,0.7)">0:00</span>
+            <div style="flex:1;">
+              <div class="progress"><i id="prog"></i></div>
+            </div>
+            <span id="timeTotal" style="font-size:13px;color:rgba(255,255,255,0.7)">1:16</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div class="controls">
+    <span class="btn" id="play">▶️</span>
+   
+  </div>
+</div>
+     
+          </div>
+        </div>
+      </div>
+      <!-- audio element (hidden) -->
+      <audio id="audio" src="nhac.mp3" preload="metadata"></audio>
+    </div>
+
+    <div class="bottom-space"></div>
+  </div>
+
+<script>
+/* Simple particle "snow" effect on canvas */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let DPR = window.devicePixelRatio || 1;
+function resize(){
+  canvas.width = innerWidth * DPR;
+  canvas.height = innerHeight * DPR;
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx.scale(DPR, DPR);
+}
+resize();
+window.addEventListener('resize', ()=>{ DPR = window.devicePixelRatio || 1; resize(); });
+
+const particles = [];
+const colors = ['#fff','#f6f6ff','#ffd6f0'];
+
+function rand(min,max){return Math.random()*(max-min)+min}
+
+for(let i=0;i<80;i++){
+  particles.push({
+    x: rand(0, innerWidth),
+    y: rand(-innerHeight, innerHeight),
+    r: rand(1,5),
+    speed: rand(0.4,1.8),
+    sway: rand(0.3,1.8),
+    color: colors[Math.floor(Math.random()*colors.length)]
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of particles){
+    p.y += p.speed;
+    p.x += Math.sin(p.y * 0.01) * p.sway * 0.6;
+    if(p.y > innerHeight + 10){ p.y = -10; p.x = rand(0, innerWidth); }
+    ctx.beginPath();
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.9;
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Simple audio controls + UI sync */
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('play');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const prog = document.getElementById('prog');
+const timeCurrent = document.getElementById('timeCurrent');
+const timeTotal = document.getElementById('timeTotal');
+
+function fmt(s){
+  s = Math.floor(s);
+  const m = Math.floor(s/60);
+  const sec = (s%60).toString().padStart(2,'0');
+  return m + ':' + sec;
+}
+
+audio.addEventListener('loadedmetadata', ()=>{
+  timeTotal.textContent = fmt(audio.duration);
+});
+
+audio.addEventListener('timeupdate', ()=>{
+  const pct = (audio.currentTime / audio.duration) || 0;
+  prog.style.width = Math.max(0, Math.min(100, pct*100)) + '%';
+  timeCurrent.textContent = fmt(audio.currentTime);
+});
+
+playBtn.addEventListener('click', ()=>{
+  if(audio.paused){ audio.play(); playBtn.textContent='⏸️'; }
+  else { audio.pause(); playBtn.textContent='▶️'; }
+});
+
+prevBtn.addEventListener('click', ()=>{ audio.currentTime = Math.max(0, audio.currentTime - 10); });
+nextBtn.addEventListener('click', ()=>{ audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+
+/* small accessibility note: clicking avatar ring toggles a small action */
+document.querySelector('.avatar').addEventListener('', ()=>{
+  alert("");
+});
+
+/* Optional: make progress bar clickable to seek */
+document.querySelector('.progress').parentElement.addEventListener('click', (e)=>{
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const w = rect.width;
+  if(audio.duration) audio.currentTime = (x / w) * audio.duration;
+});
+</script>
+</body>
+</html>
